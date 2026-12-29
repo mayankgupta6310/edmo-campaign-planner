@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { registrations } from "../lib/recommend";
+import Assets from "./Assets";
 
 type Option = { id: string; channel: string; reason: string; audience: string; budget: number; cpr: number; selected: boolean };
 type Brief = { id: string; title: string; registrationGoal: number; paidBudget: number; planApprovedAt: string | null; options: Option[] };
@@ -59,7 +60,7 @@ export default function Home() {
             const data = await call("/api/plan", "PUT", { briefId: brief.id, picks: picks.map(({ id, budget }) => ({ id, budget })) });
             if (data) setBrief(data);
           }}>Approve plan</button>
-          {brief.planApprovedAt && <p>Plan approved.</p>}
+          {brief.planApprovedAt && <><p>Plan approved.</p><Assets briefId={brief.id} /></>}
         </section>
       )}
     </main>
