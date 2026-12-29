@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MARKETING
+  ADVISOR
+}
+enum AssetType {
+  AD_COPY
+  LANDING_PAGE
+  FORM
+}
+enum AssetStatus {
+  DRAFT
+  APPROVED
+}
+
+model User {
+  id    String     @id @default(cuid())
+  email String     @unique
+  role  Role
+  logs  AuditLog[]
+}
+
+model Brief {
+  id               String           @id @default(cuid())
+  eventType        String
+  program          String
+  title            String
+  startsAt         DateTime
+  audience         String
+  registrationGoal Int
+  paidBudget       Int
+  planApprovedAt   DateTime?
+  options          CampaignOption[]
+  assets           Asset[]
+  launch           Launch?
+}
+
+model CampaignOption {
+  id       String  @id @default(cuid())
+  briefId  String
+  brief    Brief   @relation(fields: [briefId], references: [id])
+  channel  String
+  audience String
+  reason   String
+  budget   Int
+  cpr      Int
+  selected Boolean @default(false)
+  @@unique([briefId, channel])
+}
+
+model Asset {
+  id      String      @id @default(cuid())
+  briefId String
+  brief   Brief       @relation(fields: [briefId], references: [id])
+  type    AssetType
+  channel String      @default("")
+  content Json
+  status  AssetStatus @default(DRAFT)
+  @@unique([briefId, type, channel])
+}
+
+model Launch {
+  id         String   @id @default(cuid())
+  briefId    String   @unique
+  brief      Brief    @relation(fields: [briefId], references: [id])
+  launchedAt DateTime @default(now())
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+  action   String
+  targetId String
+  at       DateTime @default(now())
+}
