@@ -33,17 +33,16 @@ export default function Assets({ briefId }: { briefId: string }) {
     <section>
       <h2>Drafts</h2>
       <button onClick={() => call("/api/assets", "POST", { briefId })}>Generate drafts</button>
-      <p role="alert" style={{ color: "crimson" }}>{message}</p>
+      <p role="alert">{message}</p>
       {data.assets.map((a) => (
-        <form key={a.id + JSON.stringify(a.content)} onSubmit={(e) => { e.preventDefault(); save(a, e.currentTarget); }}
-          style={{ border: "1px solid #ccc", padding: 12, marginBottom: 12 }}>
-          <b>{a.type} {a.channel}</b> ({a.status})
+        <form key={a.id + JSON.stringify(a.content)} onSubmit={(e) => { e.preventDefault(); save(a, e.currentTarget); }} className={`asset ${a.status}`}>
+          <b>{a.type === "AD_COPY" ? `Ad copy: ${a.channel.replace("_", " ")}` : a.type === "FORM" ? "Registration form" : "Landing page"}</b> ({a.status === "APPROVED" ? "Approved" : "Draft"})
           {a.type === "FORM" ? (
             <p>Fields: {a.content.fields.map((f: any) => f.name).join(", ")}<br />
               <label><input type="checkbox" name="consent" defaultChecked={a.content.fields.some((f: any) => f.name === "email_consent")} /> Email consent field</label></p>
           ) : (
             Object.entries(a.type === "AD_COPY" ? a.content.copy : { headline: a.content.headline, body: a.content.body }).map(([k, v]) => (
-              <p key={k}><label>{k}<br /><textarea name={k} defaultValue={String(v)} style={{ width: "100%" }} /></label></p>
+              <p key={k}><label>{k}<br /><textarea name={k} defaultValue={String(v)} /></label></p>
             ))
           )}
           {!data.live && <>
@@ -54,8 +53,8 @@ export default function Assets({ briefId }: { briefId: string }) {
         </form>
       ))}
       {data.live ? <p><b>Live (simulated):</b> {data.live.join(", ")}, landing page, registration form</p>
-        : !confirming ? <button onClick={() => setConfirming(true)}>Launch</button>
-        : <button onClick={async () => {
+        : !confirming ? <button className="primary" onClick={() => setConfirming(true)}>Launch</button>
+        : <button className="primary" onClick={async () => {
             setConfirming(false);
             if (await call("/api/launch", "POST", { briefId, confirm: true })) reload();
           }}>Confirm launch</button>}

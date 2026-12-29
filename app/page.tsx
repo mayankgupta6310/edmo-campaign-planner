@@ -9,6 +9,8 @@ const FIELDS = [["eventType", "Event type", "text"], ["program", "Program", "tex
   ["startsAt", "Date and time", "datetime-local"], ["audience", "Audience", "text"],
   ["registrationGoal", "Registration goal", "number"], ["paidBudget", "Paid budget (USD)", "number"]];
 
+const NAMES: Record<string, string> = { meta: "Meta", linkedin: "LinkedIn", google_search: "Google Search", retargeting: "Retargeting", email: "Email", organic: "Organic social" };
+
 export default function Home() {
   const [brief, setBrief] = useState<Brief | null>(null);
   const [message, setMessage] = useState("Sign in to start.");
@@ -27,13 +29,17 @@ export default function Home() {
     setBrief((b) => b && { ...b, planApprovedAt: null, options: b.options.map((o) => (o.id === id ? { ...o, ...patch } : o)) });
   const picks = brief?.options.filter((o) => o.selected) ?? [];
 
+  const total = picks.reduce((n, o) => n + registrations(o.budget, o.cpr), 0);
+  const spend = picks.reduce((n, o) => n + o.budget, 0);
+
   return (
-    <main style={{ maxWidth: 640, margin: "auto", padding: 16, fontFamily: "system-ui" }}>
+    <main>
       <h1>Connected University Campaign Planner</h1>
       <button onClick={() => login("MARKETING")}>Marketing user</button>{" "}
       <button onClick={() => login("ADVISOR")}>Admissions advisor</button>
       <p role="status">{message}</p>
-      <form onSubmit={async (e) => {
+      <h2>Event brief</h2>
+      <form className="brief" onSubmit={async (e) => {
         e.preventDefault();
         const data = await call("/api/plan", "POST", Object.fromEntries(new FormData(e.currentTarget)));
         if (data) setBrief(data);
@@ -41,25 +47,33 @@ export default function Home() {
         {FIELDS.map(([name, label, type]) => (
           <p key={name}><label>{label}<br /><input name={name} type={type} required /></label></p>
         ))}
-        <button>Get recommendations</button>
+        <button className="primary">Get recommendations</button>
       </form>
       {brief && (
         <section>
           <h2>{brief.title}</h2>
           {brief.options.map((o) => (
-            <p key={o.id}>
-              <label><input type="checkbox" checked={o.selected} onChange={(e) => change(o.id, { selected: e.target.checked })} /> <b>{o.channel}</b></label>
-              <br />{o.audience}. {o.reason}.<br />
-              $<input type="number" value={o.budget} onChange={(e) => change(o.id, { budget: Number(e.target.value) })} />
-              {" "}≈ {registrations(o.budget, o.cpr)} registrations
-            </p>
+            <div className="row" key={o.id}>
+              <div>
+                <label><input type="checkbox" checked={o.selected} onChange={(e) => change(o.id, { selected: e.target.checked })} /> {NAMES[o.channel] ?? o.channel}</label>
+                <small>{o.audience}. {o.reason}.</small>
+              </div>
+              <div>
+                <input type="number" aria-label={`${NAMES[o.channel]} budget in USD`} value={o.budget} onChange={(e) => change(o.id, { budget: Number(e.target.value) })} />
+                <small>≈ {registrations(o.budget, o.cpr)} registrations</small>
+              </div>
+            </div>
           ))}
-          <p>Total: {picks.reduce((n, o) => n + registrations(o.budget, o.cpr), 0)} / {brief.registrationGoal} registrations,
-            {" "}${picks.reduce((n, o) => n + o.budget, 0)} / ${brief.paidBudget}</p>
-          <button onClick={async () => {
-            const data = await call("/api/plan", "PUT", { briefId: brief.id, picks: picks.map(({ id, budget }) => ({ id, budget })) });
-            if (data) setBrief(data);
-          }}>Approve plan</button>
+          <div className="total">
+            <b>{total} of {brief.registrationGoal} registrations</b>
+            <progress value={total} max={brief.registrationGoal} aria-label="Progress to registration goal" />
+            <span className="note">${spend} of ${brief.paidBudget} budget{spend > brief.paidBudget ? " (over budget)" : ""}</span>
+            <button className="primary" onClick={async () => {
+              const data = await call("/api/plan", "PUT", { briefId: brief.id, picks: picks.map(({ id, budget }) => ({ id, budget })) });
+              if (data) setBrief(data);
+            }}>Approve plan</button>
+            <p role="status">{message}</p>
+          </div>
           {brief.planApprovedAt && <><p>Plan approved.</p><Assets briefId={brief.id} /></>}
         </section>
       )}
