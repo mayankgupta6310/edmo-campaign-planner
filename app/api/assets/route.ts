@@ -1,6 +1,6 @@
 import { checkAsset, type Content } from "../../../lib/checks";
 import { db } from "../../../lib/db";
-import { templateGenerator } from "../../../lib/generator";
+import { getGenerator } from "../../../lib/llm";
 import { guard } from "../../../lib/session";
 
 const bad = (error: string) => Response.json({ error }, { status: 400 });
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     { type: "LANDING_PAGE" as const, channel: "" }, { type: "FORM" as const, channel: "" },
   ].filter((w) => !brief.assets.some((a) => a.type === w.type && a.channel === w.channel));
   for (const w of wanted) {
-    const content = await templateGenerator.generate({ ...w, brief });
+    const content = await getGenerator().generate({ ...w, brief });
     const asset = await db.asset.create({ data: { briefId: brief.id, ...w, content } });
     await db.auditLog.create({ data: { userId: session.userId, action: "GENERATE", targetId: asset.id } });
   }
@@ -56,7 +56,7 @@ export async function PATCH(req: Request) {
     if (errors.length) return bad(errors.join("; "));
     status = "APPROVED";
   } else if (action === "regenerate") {
-    next = await templateGenerator.generate({ type: asset.type, channel: asset.channel, brief: asset.brief, previous: current });
+    next = await getGenerator().generate({ type: asset.type, channel: asset.channel, brief: asset.brief, previous: current });
   } else if (action === "edit") {
     const s = (v: unknown) => String(v ?? "");
     if (current.type === "AD_COPY") next = { ...current, copy: { headline: s(content?.copy?.headline), description: s(content?.copy?.description) } };

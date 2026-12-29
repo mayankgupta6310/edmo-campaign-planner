@@ -36,7 +36,7 @@ export default function Assets({ briefId }: { briefId: string }) {
       <p role="alert">{message}</p>
       {data.assets.map((a) => (
         <form key={a.id + JSON.stringify(a.content)} onSubmit={(e) => { e.preventDefault(); save(a, e.currentTarget); }} className={`asset ${a.status}`}>
-          <b>{a.type === "AD_COPY" ? `Ad copy: ${a.channel.replace("_", " ")}` : a.type === "FORM" ? "Registration form" : "Landing page"}</b> ({a.status === "APPROVED" ? "Approved" : "Draft"})
+          <b>{a.type === "AD_COPY" ? `Ad copy: ${a.channel.replace("_", " ")}` : a.type === "FORM" ? "Registration form" : "Landing page"}</b> ({a.status === "APPROVED" ? "Approved" : "Draft"}){a.content.source === "ai" && " · AI draft"}
           {a.type === "FORM" ? (
             <p>Fields: {a.content.fields.map((f: any) => f.name).join(", ")}<br />
               <label><input type="checkbox" name="consent" defaultChecked={a.content.fields.some((f: any) => f.name === "email_consent")} /> Email consent field</label></p>

@@ -18,6 +18,8 @@ npx prisma generate
 npm run dev
 ```
 
+Optional AI drafts: set `LLM_API_KEY` and `LLM_MODEL` (any OpenAI-compatible API; set `LLM_BASE_URL` for providers other than Gemini).
+
 Tests: `npm test`
 
 ## Architecture
@@ -57,7 +59,7 @@ Prisma -> Postgres (Neon)
 
 ## Known limitations
 
-- No LLM provider yet; drafts come from templates.
+- AI drafts are optional; if the call fails, the template is used.
 - Promise detection is a phrase list, so other wording can get through.
 - Character limits apply to Google Search only.
 - The UI shows one brief at a time.
@@ -65,7 +67,7 @@ Prisma -> Postgres (Neon)
 
 ## What I would build next
 
-1. An LLM implementation of `TextGenerator`, with the same checks on its output.
+1. Better LLM prompts, and telling the user when a template fallback happened.
 2. Real authentication.
 3. A list of past briefs.
 4. Preview of the landing page and form.

@@ -47,3 +47,4 @@ main { perspective:900px; }
 .total { position: static; }
 .row:hover { rotate: none; }
 [role=status] { color: var(--ink); }
+.cube { position: absolute; }
