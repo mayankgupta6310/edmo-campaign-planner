@@ -1,9 +1,76 @@
-# EDMO 360 Campaign Planner (skeleton)
+# EDMO 360 Campaign Planner
 
-```
+A marketing user turns an event brief into approved campaigns for the fictional Connected University. Launch is simulated.
+
+**Live demo:** https://edmo-campaign-planner-six.vercel.app/
+
+Sign in with one click as **Marketing user** (full access) or **Admissions advisor** (blocked from the planner).
+
+## Setup
+
+Needs Node.js 22+ and a Postgres database.
+
+```bash
 npm install
-cp .env.example .env   # fill in both values
+cp .env.example .env   # set DATABASE_URL and SESSION_SECRET
 npm run db:push
-npm test
+npx prisma generate
 npm run dev
 ```
+
+Tests: `npm test`
+
+## Architecture
+
+```
+Browser (app/page.tsx, app/Assets.tsx)
+   |
+API routes (app/api/login, plan, assets, launch)
+   |-- lib/session, lib/auth   role check on every planner route
+   |-- lib/checks, lib/gates   copy checks and launch blockers
+   |-- lib/recommend           channels, costs, budget split
+   |-- lib/generator           TextGenerator interface + template version
+   |
+Prisma -> Postgres (Neon)
+```
+
+## Data model
+
+| Table | Holds |
+|---|---|
+| User | email, role |
+| Brief | event details, goal, paid budget, plan approval time |
+| CampaignOption | channel, audience, reason, budget, cost per registration, selected |
+| Asset | ad copy, landing page or form as JSON, DRAFT or APPROVED |
+| Launch | one per brief |
+| AuditLog | user, action, target, time |
+
+## Key decisions
+
+- **Rules run on the server.** The UI only shows the result.
+- **Changes remove approval.** Editing or regenerating an asset returns it to draft. Re-approving the plan returns all assets to draft.
+- **Launch rechecks everything**, and a unique constraint stops a second launch.
+- **Checks are pure functions**, so they are easy to test.
+- **Cost per registration values are planning assumptions**, not market benchmarks.
+- **Email and organic carry a small production or send budget**, so the same formula applies.
+- **Demo login has no passwords.** It is only suitable for this prototype.
+
+## Known limitations
+
+- No LLM provider yet; drafts come from templates.
+- Promise detection is a phrase list, so other wording can get through.
+- Character limits apply to Google Search only.
+- The UI shows one brief at a time.
+- Route tests mock the database.
+
+## What I would build next
+
+1. An LLM implementation of `TextGenerator`, with the same checks on its output.
+2. Real authentication.
+3. A list of past briefs.
+4. Preview of the landing page and form.
+5. Integration tests against a test database.
+
+## AI tools
+
+I used Claude to plan the project and to write the code, tests and this README. I set up the database and deployment and tried the flow in the browser.
