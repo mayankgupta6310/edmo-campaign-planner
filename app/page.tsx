@@ -13,7 +13,7 @@ const NAMES: Record<string, string> = { meta: "Meta", linkedin: "LinkedIn", goog
 
 export default function Home() {
   const [brief, setBrief] = useState<Brief | null>(null);
-  const [message, setMessage] = useState("Sign in to start.");
+  const [message, setMessage] = useState("Choose a role above to start the demo.");
 
   const [role, setRole] = useState("");
 

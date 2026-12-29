@@ -46,3 +46,4 @@ main { perspective:900px; }
 @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } .cube { transform:rotateX(-25deg) rotateY(35deg); } }
 .total { position: static; }
 .row:hover { rotate: none; }
+[role=status] { color: var(--ink); }
