@@ -15,6 +15,8 @@ export default function Home() {
   const [brief, setBrief] = useState<Brief | null>(null);
   const [message, setMessage] = useState("Sign in to start.");
 
+  const [role, setRole] = useState("");
+
   async function call(url: string, method: string, body?: unknown) {
     const res = await fetch(url, { method, body: body ? JSON.stringify(body) : undefined });
     const data = await res.json().catch(() => ({ error: "Server error" }));
@@ -23,7 +25,10 @@ export default function Home() {
   }
   async function login(role: string) {
     setBrief(null);
-    if (await call("/api/login", "POST", { role })) setBrief((await call("/api/plan", "GET")) ?? null);
+    setRole("");
+    if (!(await call("/api/login", "POST", { role }))) return;
+    setRole(role);
+    setBrief((await call("/api/plan", "GET")) ?? null);
   }
   const change = (id: string, patch: Partial<Option>) =>
     setBrief((b) => b && { ...b, planApprovedAt: null, options: b.options.map((o) => (o.id === id ? { ...o, ...patch } : o)) });
@@ -38,6 +43,7 @@ export default function Home() {
       <button onClick={() => login("MARKETING")}>Marketing user</button>{" "}
       <button onClick={() => login("ADVISOR")}>Admissions advisor</button>
       <p role="status">{message}</p>
+      {role === "MARKETING" && <>
       <h2>Event brief</h2>
       <form className="brief" onSubmit={async (e) => {
         e.preventDefault();
@@ -77,6 +83,7 @@ export default function Home() {
           {brief.planApprovedAt && <><p>Plan approved.</p><Assets briefId={brief.id} /></>}
         </section>
       )}
+      </>}
     </main>
   );
 }
