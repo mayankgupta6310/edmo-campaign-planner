@@ -47,6 +47,25 @@ Prisma -> Postgres (Neon)
 | Launch | one per brief |
 | AuditLog | user, action, target, time |
 
+
+
+## Product thinking
+
+The planner covers six channels, each with a different job:
+
+| Channel | Why it is included | Assumed cost per registration | Budget share |
+|---|---|---|---|
+| Meta | Broad reach | $40 | 30% |
+| LinkedIn | Targets by job title, assumed costliest | $90 | 25% |
+| Google Search | People already searching | $60 | 25% |
+| Retargeting | Warm visitors, so assumed cheaper | $30 | 10% |
+| Email | Opted-in list, send cost only | $10 | 5% |
+| Organic social | Content production cost only | $25 | 5% |
+
+These figures are my planning assumptions, not measured benchmarks. In a real product they would come from the institution's past campaign data.
+
+The split is a starting point: the user edits budgets and sees the total against the goal before approving. AI only drafts text. A person approves each asset, and the server blocks long copy, promises of outcomes and forms without email consent.
+
 ## Key decisions
 
 - **Rules run on the server.** The UI only shows the result.
